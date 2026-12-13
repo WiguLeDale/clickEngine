@@ -3,53 +3,45 @@
 //---------------
 
 // stl
-#include <stdint.h>
+#include <cstdint>
 
 // SDL
 #include <SDL3/SDL.h>
-#include "Input.h"
+
+// Engine
+#include "Constants.h"
 
 namespace {
     constexpr uint32_t fps = 60;
     constexpr uint64_t frameTime = 1000/fps;
+    constexpr double frameDt = 1.0/fps;
 }
 
 using namespace click;
 
 // Methods ---------------------------------------------------------------------
-Game::Game()
+bool Game::init()
 {
-    SDL_InitSubSystem(SDL_INIT_EVENTS);
+    if(!m_sdl.isInitialized())
+        return false;
+
+    if(!m_window.init(gameName, windowWidth, windowHeight))
+        return false;
+
+    return m_renderer.init(m_window);
 }
 
-Game::~Game()
-{
-    SDL_Quit();
-}
-
-bool click::Game::init()
-{
-    // init
-    return true;
-}
-
-void click::Game::run()
+void Game::run()
 {
     uint64_t exceededTicks = 0;
 
-    /// Game loop
     while(!m_quit)
     {
         const uint64_t startTime = SDL_GetTicks();
 
-        ///Handle inputs
-        m_inputs.update();
-
-        if(m_inputs.quitRequested())
-            m_quit = true;
-
-        /// update : update every subsystem
-        /// draw to screen
+        processInput();
+        update(frameDt);
+        draw();
 
         // Compute frame time
         const uint64_t elapsed = SDL_GetTicks() - startTime + exceededTicks;
@@ -64,7 +56,7 @@ void click::Game::run()
     }
 }
 
-void click::Game::exit()
+void Game::exit()
 {
 
 }
@@ -72,4 +64,25 @@ void click::Game::exit()
 void Game::manualQuit()
 {
     m_quit = true;
+}
+
+// Private methods -------------------------------------------------------------
+void Game::processInput()
+{
+    m_inputs.update();
+
+    if(m_inputs.quitRequested())
+        m_quit = true;
+}
+
+void Game::update(double dt)
+{
+    // update every subsystem (scenes, animations...)
+}
+
+void Game::draw()
+{
+    m_renderer.beginFrame();
+    // draw the current scene
+    m_renderer.endFrame();
 }

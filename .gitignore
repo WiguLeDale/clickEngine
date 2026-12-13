@@ -67,3 +67,8 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+CLAUDE.md
+.claude/rules/coding_guidelines.md
+.claude/rules/contribution.md
+docs/DECISIONS.md
+docs/ROADMAP.md

@@ -4,7 +4,10 @@
 int main(int argc,char* argv[])
 {
     click::Game game;
-    game.init();
+
+    if(!game.init())
+        return 1;
+
     game.run();
 
     return 0;
