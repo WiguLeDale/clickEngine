@@ -2,6 +2,7 @@
 #define RENDERER_H
 
 // stl
+#include <cstdint>
 #include <string>
 
 // SDL
@@ -29,9 +30,22 @@ public:
 
     // Methods
     // Creates the renderer for an already created window, which must outlive
-    // it. An empty driverName lets SDL pick the best available driver.
+    // it. Everything is then drawn in a logicalWidth x logicalHeight space,
+    // letterboxed into the window. An empty driverName lets SDL pick the best
+    // available driver.
     // On failure, logs the SDL error and returns false.
-    bool init(const Window& window, const std::string& driverName = "");
+    bool init(const Window& window,
+              int32_t logicalWidth,
+              int32_t logicalHeight,
+              const std::string& driverName = "");
+
+    // False when the driver refused vertical synchronisation: the game loop
+    // must then pace itself.
+    bool isVSyncEnabled() const;
+
+    // Converts the window coordinates of a mouse event into logical
+    // coordinates.
+    void toLogicalCoordinates(SDL_Event& event) const;
 
     void setClearColor(const SDL_Color& color);
 
@@ -41,11 +55,13 @@ public:
 
 private:
     // Methods
+    bool configure(int32_t logicalWidth, int32_t logicalHeight);
     void shutdown();
 
     // Members
     SDL_Renderer* m_renderer = nullptr;
     SDL_Color m_clearColor = {0, 0, 0, 255};
+    bool m_vsyncEnabled = false;
 };
 
 } // click

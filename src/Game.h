@@ -30,9 +30,7 @@ private:
     void draw();
 
     // Members
-    // Declaration order matters: members are destroyed in reverse order, so
-    // SDL must be declared first to be shut down after every SDL resource,
-    // and the window before the renderer that draws into it.
+    // Declaration order matters! members are destroyed in reverse order!
     SdlContext m_sdl;
     Window m_window;
     Renderer m_renderer;

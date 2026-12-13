@@ -5,18 +5,6 @@
 using namespace click;
 
 // Public Methods --------------------------------------------------------------
-void Input::update()
-{
-    resetFrameState();
-
-    SDL_Event event;
-
-    while(SDL_PollEvent(&event))
-    {
-        processEvent(event);
-    }
-}
-
 void Input::processEvent(const SDL_Event& event)
 {
     switch(event.type)
@@ -39,7 +27,7 @@ void Input::processEvent(const SDL_Event& event)
     }
 }
 
-void Input::resetFrameState()
+void Input::clearInputsForFrame()
 {
     m_pressedKeys.clear();
     m_releasedKeys.clear();
@@ -86,7 +74,7 @@ void Input::mouseUpEvent(const SDL_Event& event)
 
     const uint8_t index = static_cast<uint8_t>(button);
 
-    m_mouseState.buttonPressed[index] = false;
+    // "Pressed" is kept: a click released before the logic ran must not be lost.
     m_mouseState.buttonHeld[index] = false;
     m_mouseState.buttonReleased[index] = true;
 }

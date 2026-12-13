@@ -3,6 +3,7 @@
 //---------------
 
 // stl
+#include <algorithm>
 #include <cstdint>
 
 // SDL
@@ -12,10 +13,27 @@
 #include "Constants.h"
 
 namespace {
-    constexpr uint32_t fps = 60;
-    constexpr uint64_t frameTime = 1000/fps;
-    constexpr double frameDt = 1.0/fps;
+
+constexpr uint64_t nsPerSecond = 1'000'000'000;
+constexpr uint64_t updatesPerSecond = 60;
+constexpr uint64_t fixedStepNs = nsPerSecond / updatesPerSecond;
+constexpr double fixedDt = 1.0 / static_cast<double>(updatesPerSecond);
+
+// Upper bound on the time fed to the logic in one frame: after a hiccup
+// (window dragged, loading...), the game slows down instead of jumping ahead.
+constexpr uint64_t maxFrameNs = nsPerSecond / 4;
+
+// Fallback pacing when vertical synchronisation is unavailable: sleep until
+// one fixed step has elapsed since the start of the frame.
+void waitForNextFrame(uint64_t frameStartNs)
+{
+    const uint64_t frameDurationNs = SDL_GetTicksNS() - frameStartNs;
+
+    if(frameDurationNs < fixedStepNs)
+        SDL_DelayPrecise(fixedStepNs - frameDurationNs);
 }
+
+} // anonymous
 
 using namespace click;
 
@@ -28,31 +46,36 @@ bool Game::init()
     if(!m_window.init(gameName, windowWidth, windowHeight))
         return false;
 
-    return m_renderer.init(m_window);
+    return m_renderer.init(m_window, logicalWidth, logicalHeight);
 }
 
 void Game::run()
 {
-    uint64_t exceededTicks = 0;
+    uint64_t previousTimeNs = SDL_GetTicksNS();
+    uint64_t accumulatedNs = 0;
 
     while(!m_quit)
     {
-        const uint64_t startTime = SDL_GetTicks();
+        const uint64_t frameStartNs = SDL_GetTicksNS();
+        accumulatedNs += std::min(frameStartNs - previousTimeNs, maxFrameNs);
+        previousTimeNs = frameStartNs;
 
         processInput();
-        update(frameDt);
+
+        while(accumulatedNs >= fixedStepNs)
+        {
+            update(fixedDt);
+            // Only now are "pressed"/"released" consumed: with a fast display,
+            // some frames run no update at all and must not lose them.
+            m_inputs.clearInputsForFrame();
+            accumulatedNs -= fixedStepNs;
+        }
+
         draw();
 
-        // Compute frame time
-        const uint64_t elapsed = SDL_GetTicks() - startTime + exceededTicks;
-
-        if(elapsed < frameTime)
-        {
-            exceededTicks = 0;
-            SDL_Delay(static_cast<uint32_t>(frameTime-elapsed));
-        }
-        else
-            exceededTicks = elapsed - frameTime;
+        // With vertical synchronisation, SDL_RenderPresent already waited.
+        if(!m_renderer.isVSyncEnabled())
+            waitForNextFrame(frameStartNs);
     }
 }
 
@@ -69,13 +92,19 @@ void Game::manualQuit()
 // Private methods -------------------------------------------------------------
 void Game::processInput()
 {
-    m_inputs.update();
+    SDL_Event event;
+
+    while(SDL_PollEvent(&event))
+    {
+        m_renderer.toLogicalCoordinates(event);
+        m_inputs.processEvent(event);
+    }
 
     if(m_inputs.quitRequested())
         m_quit = true;
 }
 
-void Game::update(double dt)
+void Game::update([[maybe_unused]] double dt)
 {
     // update every subsystem (scenes, animations...)
 }

@@ -33,9 +33,11 @@ class Input
 public:
     Input() = default;
 
-    void update();
+    // Events are fed one by one by the owner of the event loop. "Pressed" and
+    // "released" states accumulate until resetFrameState() is called, which
+    // must happen once the game logic has consumed them.
     void processEvent(const SDL_Event& event);
-    void resetFrameState();
+    void clearInputsForFrame();
 
     bool wasKeyPressed(SDL_Keycode key) const;
     bool wasKeyReleased(SDL_Keycode key) const;

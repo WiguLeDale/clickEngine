@@ -148,7 +148,7 @@ Vec2 Vec2::operator-() const
     return Vec2(-x,-y);
 }
 
-std::string Vec2::toStr(size_t spaces) const
+std::string Vec2::toStr() const
 {
     std::string str;
     str += "(";

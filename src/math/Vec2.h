@@ -48,7 +48,7 @@ public:
     Vec2 operator-(double scalar) const;
     Vec2 operator-() const;
 
-    std::string toStr(size_t spaces=2) const;
+    std::string toStr() const;
 };
 
 } // engmath
