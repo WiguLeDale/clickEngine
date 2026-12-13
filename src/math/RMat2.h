@@ -18,8 +18,9 @@ public:
     double yy = 0.0;
 
     // Constructors
-    RMat2(const double xx=0.0,const double xy=0.0,
-               const double yx=0.0,const double yy=0.0);
+    RMat2() = default;
+    RMat2(const double xx,const double xy,
+          const double yx,const double yy);
     RMat2(const double angle);
 
     // Operators

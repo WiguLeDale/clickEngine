@@ -16,7 +16,8 @@ namespace click{
 enum class MouseButton : uint8_t {
     LEFT = 0,
     MIDDLE,
-    RIGHT
+    RIGHT,
+    NONE
 };
 
 struct MouseState {
@@ -55,6 +56,7 @@ private:
     void mouseDownEvent(const SDL_Event& event);
     void mouseUpEvent(const SDL_Event& event);
     MouseButton getMouseButton(uint8_t button) const;
+    static bool buttonState(const std::array<bool,3>& states, MouseButton button);
 
     // Members
     bool m_quitRequested = false;

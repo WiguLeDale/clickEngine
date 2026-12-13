@@ -32,8 +32,9 @@ Rectangle::Rectangle(Vec2 origin,
 // Methods ---------------------------------------------------------------
 bool Rectangle::isInside(const Vec2& point) const
 {
-    return (fabs(point.x) < m_halfWidth
-            && fabs(point.y) < m_halfHeight);
+    // Strict comparisons: a point lying on an edge is not inside.
+    return point.x > left() && point.x < right()
+        && point.y > bottom() && point.y < top();
 }
 
 bool Rectangle::intersects(const Rectangle& other) const

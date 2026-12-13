@@ -1,6 +1,5 @@
 //----------------
 #include "Input.h"
-#include <stdexcept>
 //----------------
 
 using namespace click;
@@ -28,6 +27,7 @@ void Input::processEvent(const SDL_Event& event)
         case SDL_EVENT_MOUSE_BUTTON_DOWN: mouseDownEvent(event); break;
         case SDL_EVENT_MOUSE_BUTTON_UP: mouseUpEvent(event); break;
 
+        case SDL_EVENT_QUIT:
         case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
         {
             m_quitRequested = true;
@@ -64,6 +64,11 @@ void Input::keyUpEvent(const SDL_Event& event)
 void Input::mouseDownEvent(const SDL_Event& event)
 {
     const MouseButton button = getMouseButton(event.button.button);
+
+    // Unsupported buttons (X1, X2...) have no slot in the state arrays.
+    if(button == MouseButton::NONE)
+        return;
+
     const uint8_t index = static_cast<uint8_t>(button);
 
     if(!m_mouseState.buttonHeld[index])
@@ -75,7 +80,11 @@ void Input::mouseDownEvent(const SDL_Event& event)
 void Input::mouseUpEvent(const SDL_Event& event)
 {
     const MouseButton button = getMouseButton(event.button.button);
-    const  uint8_t index = static_cast<uint8_t>(button);
+
+    if(button == MouseButton::NONE)
+        return;
+
+    const uint8_t index = static_cast<uint8_t>(button);
 
     m_mouseState.buttonPressed[index] = false;
     m_mouseState.buttonHeld[index] = false;
@@ -90,8 +99,7 @@ MouseButton Input::getMouseButton(uint8_t button) const
         case SDL_BUTTON_MIDDLE: return MouseButton::MIDDLE;
         case SDL_BUTTON_RIGHT: return MouseButton::RIGHT;
 
-        // TODO : remove this exception later
-        default : throw std::runtime_error("Unsupported mouse button");
+        default: return MouseButton::NONE;
     }
 }
 
@@ -115,17 +123,17 @@ bool Input::isKeyHeld(SDL_Keycode key) const
 
 bool Input::wasMouseButtonPressed(MouseButton button) const
 {
-    return m_mouseState.buttonPressed[static_cast<size_t>(button)];
+    return buttonState(m_mouseState.buttonPressed, button);
 }
 
 bool Input::wasMouseButtonReleased(MouseButton button) const
 {
-    return m_mouseState.buttonReleased[static_cast<size_t>(button)];
+    return buttonState(m_mouseState.buttonReleased, button);
 }
 
 bool Input::isMouseButtonHeld(MouseButton button) const
 {
-    return m_mouseState.buttonHeld[static_cast<size_t>(button)];
+    return buttonState(m_mouseState.buttonHeld, button);
 }
 
 bool Input::quitRequested() const
@@ -136,6 +144,14 @@ bool Input::quitRequested() const
 const engmath::Vec2& Input::mousePosition() const
 {
     return m_mouseState.pos;
+}
+
+bool Input::buttonState(const std::array<bool,3>& states, MouseButton button)
+{
+    if(button == MouseButton::NONE)
+        return false;
+
+    return states[static_cast<size_t>(button)];
 }
 
 void Input::registerMousePosition(const SDL_Event& event)

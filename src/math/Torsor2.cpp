@@ -18,8 +18,8 @@ engmath::Torsor2::Torsor2(const Vec2& _v1, const Vec2& _v2)
 void engmath::Torsor2::swap()
 {
     const Vec2 tmp = v1;
-    v2 = v1;
-    v1 = tmp;
+    v1 = v2;
+    v2 = tmp;
 }
 
 void Torsor2::operator=(const Torsor2& other)

@@ -34,7 +34,7 @@ RMat2::RMat2(const double angle)
 bool RMat2::operator==(const RMat2& other) const
 {
     return xx == other.xx
-            && xy == other.yx
+            && xy == other.xy
             && yx == other.yx
             && yy == other.yy;
 }

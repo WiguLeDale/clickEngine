@@ -20,7 +20,6 @@ using namespace click;
 Game::Game()
 {
     SDL_InitSubSystem(SDL_INIT_EVENTS);
-    init();
 }
 
 Game::~Game()
@@ -45,6 +44,9 @@ void click::Game::run()
 
         ///Handle inputs
         m_inputs.update();
+
+        if(m_inputs.quitRequested())
+            m_quit = true;
 
         /// update : update every subsystem
         /// draw to screen

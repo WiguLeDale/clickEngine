@@ -14,9 +14,10 @@ public:
     Vec2 t;
 
     // Constructors
-    TMat2(const RMat2& mat=RMat2(), const Vec2& t=Vec2());
+    TMat2() = default;
     explicit TMat2(const Vec2& tr);
     explicit TMat2(const RMat2& rm);
+    explicit TMat2(const RMat2& mat, const Vec2& t);
 
     // Operators
     TMat2 operator*(const TMat2& other) const;

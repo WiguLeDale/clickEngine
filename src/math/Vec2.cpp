@@ -27,13 +27,23 @@ Vec2::Vec2(double scalar)
 // Methods -------------------------------------------------------------------//
 void Vec2::normalize()
 {
-    x/=this->norm();
-    y/=this->norm();
+    const double n = norm();
+
+    if(isinf(1.0/n))
+        return;
+
+    x/=n;
+    y/=n;
 }
 
 Vec2 Vec2::normalized() const
 {
-    return Vec2(x/norm(),y/norm());
+    const double n = norm();
+
+    if(isinf(1.0/n))
+        return *this;
+
+    return Vec2(x/n,y/n);
 }
 
 double Vec2::squaredNorm() const
@@ -138,13 +148,14 @@ Vec2 Vec2::operator-() const
     return Vec2(-x,-y);
 }
 
-std::string Vec2::toStr(size_t spaces)
+std::string Vec2::toStr(size_t spaces) const
 {
     std::string str;
     str += "(";
     str += std::to_string(x);
     str += ", ";
     str += std::to_string(y);
+    str += ")";
 
     return str;
 }

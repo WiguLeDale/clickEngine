@@ -13,8 +13,9 @@ public:
     double y=0.0;
 
     // Constructors
-    Vec2(double x=0.0,double y=0.0);
-    Vec2(double scalar);
+    Vec2() = default;
+    Vec2(double x,double y);
+    explicit Vec2(double scalar);
 
     // Methods
     void normalize();
@@ -47,7 +48,7 @@ public:
     Vec2 operator-(double scalar) const;
     Vec2 operator-() const;
 
-    std::string toStr(size_t spaces=2);
+    std::string toStr(size_t spaces=2) const;
 };
 
 } // engmath
