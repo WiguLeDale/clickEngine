@@ -3,7 +3,7 @@
 //-------------------
 
 // Engine
-#include "Constants.h"
+#include "platform/Window.h"
 
 // namespaces used
 using namespace click;
@@ -15,54 +15,50 @@ Renderer::~Renderer()
 }
 
 // Methods ---------------------------------------------------------------------
-bool Renderer::init(int32_t screenWidth,
-                    int32_t screenHeight,
-                    const std::string& driverName)
+bool Renderer::init(const Window& window, const std::string& driverName)
 {
-    // Calling init() twice must not leak the previous window.
+    // Calling init() twice must not leak the previous renderer.
     shutdown();
 
-    m_screenWidth = screenWidth;
-    m_screenHeight = screenHeight;
-
-    // SDL reference-counts subsystems: the matching SDL_QuitSubSystem
-    // in shutdown() only stops video once nobody else uses it.
-    if(!SDL_InitSubSystem(SDL_INIT_VIDEO))
+    if(window.sdlWindow() == nullptr)
     {
-        SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
-                     "SDL video initialisation failed: %s", SDL_GetError());
-        return false;
-    }
-    m_videoInitialized = true;
-
-    m_window = SDL_CreateWindow(gameName.c_str(),
-                                m_screenWidth,
-                                m_screenHeight,
-                                SDL_WINDOW_RESIZABLE);
-    if(m_window == nullptr)
-    {
-        SDL_LogError(SDL_LOG_CATEGORY_VIDEO,
-                     "Window creation failed: %s", SDL_GetError());
-        shutdown();
+        SDL_LogError(SDL_LOG_CATEGORY_RENDER,
+                     "Renderer creation failed: the window is not created");
         return false;
     }
 
     // SDL expects nullptr, not an empty string, to choose the driver itself.
     const char* driver = driverName.empty() ? nullptr : driverName.c_str();
-    m_renderer = SDL_CreateRenderer(m_window, driver);
+    m_renderer = SDL_CreateRenderer(window.sdlWindow(), driver);
+
     if(m_renderer == nullptr)
     {
         SDL_LogError(SDL_LOG_CATEGORY_RENDER,
                      "Renderer creation failed: %s", SDL_GetError());
-        shutdown();
         return false;
     }
 
-    SDL_SetRenderDrawColor(m_renderer, 0, 0, 0, 255);
-    SDL_RenderClear(m_renderer);
-    SDL_RenderPresent(m_renderer);
-
     return true;
+}
+
+void Renderer::setClearColor(const SDL_Color& color)
+{
+    m_clearColor = color;
+}
+
+void Renderer::beginFrame()
+{
+    SDL_SetRenderDrawColor(m_renderer,
+                           m_clearColor.r,
+                           m_clearColor.g,
+                           m_clearColor.b,
+                           m_clearColor.a);
+    SDL_RenderClear(m_renderer);
+}
+
+void Renderer::endFrame()
+{
+    SDL_RenderPresent(m_renderer);
 }
 
 void Renderer::shutdown()
@@ -71,17 +67,5 @@ void Renderer::shutdown()
     {
         SDL_DestroyRenderer(m_renderer);
         m_renderer = nullptr;
-    }
-
-    if(m_window != nullptr)
-    {
-        SDL_DestroyWindow(m_window);
-        m_window = nullptr;
-    }
-
-    if(m_videoInitialized)
-    {
-        SDL_QuitSubSystem(SDL_INIT_VIDEO);
-        m_videoInitialized = false;
     }
 }
