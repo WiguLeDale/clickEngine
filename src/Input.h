@@ -34,7 +34,7 @@ public:
     Input() = default;
 
     // Events are fed one by one by the owner of the event loop. "Pressed" and
-    // "released" states accumulate until resetFrameState() is called, which
+    // "released" states accumulate until clearInputsForFrame() is called, which
     // must happen once the game logic has consumed them.
     void processEvent(const SDL_Event& event);
     void clearInputsForFrame();
