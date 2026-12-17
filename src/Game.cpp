@@ -5,14 +5,25 @@
 // stl
 #include <algorithm>
 #include <cstdint>
+#include <string>
 
 // SDL
 #include <SDL3/SDL.h>
 
 // Engine
 #include "Constants.h"
+#include "platform/AssetsDirectory.h"
 
 namespace {
+
+// Temporary demo, until scenes exist: checks the whole chain from the manifest
+// to the screen.
+const std::string demoGroup = "demo";
+const engmath::Rectangle fullScreen(click::logicalWidth / 2.0,
+                                    click::logicalHeight / 2.0,
+                                    click::logicalWidth / 2.0,
+                                    click::logicalHeight / 2.0);
+const engmath::Rectangle demoSprite(click::logicalWidth / 2.0, click::logicalHeight / 2.0, 200.0, 200.0);
 
 constexpr uint64_t nsPerSecond = 1'000'000'000;
 constexpr uint64_t updatesPerSecond = 60;
@@ -46,7 +57,15 @@ bool Game::init()
     if(!m_window.init(gameName, windowWidth, windowHeight))
         return false;
 
-    return m_renderer.init(m_window, logicalWidth, logicalHeight);
+    if(!m_renderer.init(m_window, logicalWidth, logicalHeight))
+        return false;
+
+    if(!m_resources.init(m_renderer, assetsDirectory()))
+        return false;
+
+    // Not fatal: a missing texture is drawn as a placeholder.
+    m_resources.loadGroup(demoGroup);
+    return true;
 }
 
 void Game::run()
@@ -113,5 +132,7 @@ void Game::draw()
 {
     m_renderer.beginFrame();
     // draw the current scene
+    m_renderer.draw(m_resources.texture("demo.background"), fullScreen);
+    m_renderer.draw(m_resources.texture("demo.sprite"), demoSprite);
     m_renderer.endFrame();
 }

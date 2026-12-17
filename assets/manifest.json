@@ -1,0 +1,9 @@
+{
+    "groups": {
+        "global": [],
+        "demo": [
+            { "id": "demo.background", "path": "demo/background.jpg" },
+            { "id": "demo.sprite", "path": "demo/sprite.png" }
+        ]
+    }
+}

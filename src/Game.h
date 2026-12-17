@@ -7,6 +7,7 @@
 #include "platform/SdlContext.h"
 #include "platform/Window.h"
 #include "renderer/Renderer.h"
+#include "resources/ResourceManager.h"
 
 namespace click {
 
@@ -31,9 +32,11 @@ private:
 
     // Members
     // Declaration order matters! members are destroyed in reverse order!
+    // Textures must be destroyed before the renderer that created them.
     SdlContext m_sdl;
     Window m_window;
     Renderer m_renderer;
+    ResourceManager m_resources;
     Input m_inputs;
 //    SceneManager m_sceneManager;
 

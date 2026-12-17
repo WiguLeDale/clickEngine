@@ -3,10 +3,16 @@
 
 // stl
 #include <cstdint>
+#include <filesystem>
+#include <memory>
 #include <string>
 
 // SDL
 #include <SDL3/SDL.h>
+
+// Engine
+#include "math/Rectangle.h"
+#include "renderer/Texture.h"
 
 namespace click
 {
@@ -14,7 +20,8 @@ namespace click
 class Window;
 
 // Operator of the image: configures SDL_Renderer and draws what it is given.
-// It never loads nor keeps game data (textures, sprites...).
+// It creates textures, since only it has access to the GPU, but never keeps
+// them: the ResourceManager owns them.
 class Renderer
 {
 public:
@@ -49,9 +56,21 @@ public:
 
     void setClearColor(const SDL_Color& color);
 
+    // Loads an image file (PNG, JPEG) into a new texture.
+    // On failure, logs the error and returns nullptr.
+    std::unique_ptr<Texture> loadTexture(const std::filesystem::path& path);
+
+    // Magenta and black checkerboard, drawn in place of a missing texture so
+    // that the error shows on screen instead of crashing the game.
+    // On failure, logs the error and returns nullptr.
+    std::unique_ptr<Texture> createPlaceholderTexture();
+
     // Every draw call of a frame goes between these two calls.
     void beginFrame();
     void endFrame();
+
+    // Stretches the whole texture over destination, in logical coordinates.
+    void draw(const Texture& texture, const engmath::Rectangle& destination);
 
 private:
     // Methods

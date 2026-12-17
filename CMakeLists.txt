@@ -24,6 +24,15 @@ file(GLOB_RECURSE click_src CONFIGURE_DEPENDS
 add_executable(${PROJECT_NAME} ${click_src})
 target_include_directories(${PROJECT_NAME} PRIVATE ${PROJECT_SOURCE_DIR}/src)
 
+# assets -----------------------------------------------------------------------#
+# ON: the game reads the assets folder of the repository, no copy needed.
+# OFF: it reads the "assets" folder next to the executable.
+option(CLICK_USE_SOURCE_ASSETS "Read the assets straight from the repository" ON)
+if(CLICK_USE_SOURCE_ASSETS)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE
+        CLICK_ASSETS_DIR="${PROJECT_SOURCE_DIR}/assets")
+endif()
+
 # warnings management ----------------------------------------------------------#
 target_compile_options(${PROJECT_NAME} PRIVATE
     -faligned-new
